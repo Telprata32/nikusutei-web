@@ -1,30 +1,20 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import { createBrowserRouter,RouterProvider } from 'react-router-dom';
+import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import './index.css';
+import Layout from './components/Layout';
 import Home from './Pages/Home';
 import Menu from './Pages/Menu';
-import reportWebVitals from './reportWebVitals';
+import Reservation from './Pages/Reservation';
 
 const router = createBrowserRouter([
-  {
-    path: "/",
-    element: <Home/>
-  },
-  {
-    path: "/Menu",
-    element: <Menu/>
-  }
-])
+  { element: <Layout />, children: [
+    { path: '/', element: <Home /> },
+    { path: '/menu', element: <Menu /> },
+    { path: '/reserve', element: <Reservation /> },
+  ] },
+]);
 
-const root = ReactDOM.createRoot(document.getElementById('root'));
-root.render(
-  <React.StrictMode>
-    <RouterProvider router={router} />
-  </React.StrictMode>
+ReactDOM.createRoot(document.getElementById('root')).render(
+  <React.StrictMode><RouterProvider router={router} /></React.StrictMode>
 );
-
-// If you want to start measuring performance in your app, pass a function
-// to log results (for example: reportWebVitals(console.log))
-// or send to an analytics endpoint. Learn more: https://bit.ly/CRA-vitals
-reportWebVitals();

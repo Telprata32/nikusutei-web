@@ -1,47 +1,37 @@
-// Import assets
-import sushi from '../images/sushi2.png'
-import ricebowl from '../images/Menu/ricebowl.svg'
+import { useState } from 'react';
+import DishCard from '../components/DishCard';
+import { categories, diets, dishes } from '../data/dishes';
+import banner from '../images/sushi2.png';
 
-// Import Styling
-import '../Styles/Menu.css'
-
-const styles = {
-    menuNav: {
-        display: 'flex',
-        backgroundColor: '#A14B54',
-        justifyContent: 'space-around'
-    },
+function Choices({ options, value, onChange }) {
+  return options.map((o) => (
+    <button key={o} type="button" className={o === value ? 'on' : ''} aria-pressed={o === value} onClick={() => onChange(o)}>{o}</button>
+  ));
 }
 
-function Menu(){
-    return(
-        <>
-            <div style={{background:`linear-gradient(0deg,#b3b3b373,#00000061), url(${sushi})`, height:'500px', backgroundPositionY:'center', backgroundSize:'1930px'}}>
-                <div style={{position:'relative', backgroundColor:'white', width:'323px', height:'127px', textAlign:'center', justifyContent:'center', display:'flex', flexDirection:'column'}}>
-                    <h1 style={{fontSize:'4.05rem', marginBottom:'-12px'}}>NIKUSUTEI</h1>
-                    <h4 style={{color: '#920000'}}>Japanese Muslim Restaurant</h4>
-                </div>
-            </div>
-            <div style={styles.menuNav}>
-                <div className='menuNav-label'>
-                    <img src={ricebowl} />
-                    <label> Rice Bowl</label>
-                </div>
-                <div className='menuNav-label'>
-                    <label> Noodles and Pastas</label>
-                </div>
-                <div className='menuNav-label'>
-                    <label> Sushi</label>
-                </div>
-                <div className='menuNav-label'>
-                    <label> Appetizers</label>
-                </div>
-                <div className='menuNav-label'>
-                    <label> Ala Carte</label>
-                </div>
-            </div>
-        </>
-    )
-}
+export default function Menu() {
+  const [category, setCategory] = useState(categories[0]);
+  const [diet, setDiet] = useState(diets[0]);
+  const [query, setQuery] = useState('');
+  const shown = dishes.filter((d) =>
+    (category === categories[0] || d.category === category) &&
+    (diet === diets[0] || d.tags.includes(diet)) &&
+    d.name.toLowerCase().includes(query.toLowerCase()));
 
-export default Menu;
+  return (
+    <main>
+      <div className="hero slim" style={{ backgroundImage: `linear-gradient(#000a, #000a), url(${banner})` }}>
+        <div><h1 style={{ textTransform: 'uppercase' }}>Our menu</h1>All prices in Malaysian Ringgit (RM) · Prepared fresh daily</div>
+      </div>
+      <div className="tabs"><div className="wrap"><Choices options={categories} value={category} onChange={setCategory} /></div></div>
+      <div className="wrap tools">
+        <input type="search" aria-label="Search dishes" placeholder="Search salmon, takoyaki, teppanyaki..." value={query} onChange={(e) => setQuery(e.target.value)} />
+        <div className="chips"><Choices options={diets} value={diet} onChange={setDiet} /></div>
+      </div>
+      <div className="wrap" style={{ paddingBottom: 64 }}>
+        <div className="grid four">{shown.map((d) => <DishCard key={d.name} dish={d} />)}</div>
+        {shown.length === 0 && <p>No dishes match. Clear the search or choose another filter.</p>}
+      </div>
+    </main>
+  );
+}
